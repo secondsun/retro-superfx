@@ -26,7 +26,7 @@ _SYMBOL_OFFSET_KEY_PATTERN = re.compile(
     r"^(\.?[A-Za-z0-9_@:]+)(?:\s*([+-])\s*(0x[0-9A-Fa-f]+|\$[0-9A-Fa-f]+|\d+))?$"
 )
 _LUA_VAR_ASSIGN_PATTERN = re.compile(
-    r"^(\s*(?:local\s+)?([A-Za-z0-9_]+)\s*=\s*)(0x[0-9A-Fa-f]+|\d+)(.*)$"
+    r"^((?:local\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*)(0x[0-9A-Fa-f]+|\d+)(.*)$"
 )
 _LUA_SYNC_SKIP_VARS = frozenset({"index", "fail_count", "i", "j", "k"})
 
@@ -1060,6 +1060,29 @@ class BuildArtifactIndex:
                     except OSError:
                         pass
 
+        # Also inspect sfx-optimizer .build/*.d depfiles so edits to external included .i headers trigger rebuilds
+        build_dir = self.project_dir / ".build"
+        if build_dir.is_dir():
+            for depfile in build_dir.rglob("*.d"):
+                try:
+                    raw = depfile.read_text(encoding="utf-8", errors="replace").replace("\\\n", " ")
+                except OSError:
+                    continue
+                for line in raw.splitlines():
+                    if ":" not in line:
+                        continue
+                    _, rhs = line.split(":", 1)
+                    for tok in rhs.split():
+                        dep_path = (self.project_dir / tok).resolve()
+                        if dep_path.is_file():
+                            try:
+                                mtime = dep_path.stat().st_mtime
+                                if mtime > newest_mtime:
+                                    newest_mtime = mtime
+                                    newest_src = dep_path
+                            except OSError:
+                                pass
+
         if newest_src is None:
             return None
 
@@ -1097,7 +1120,7 @@ class BuildArtifactIndex:
                 allow_output_aliases=True,
                 allow_function_suffix=False,
             )
-            if sym is None:
+            if sym is None or sym.type == "equ":
                 updated_lines.append(line)
                 continue
 
