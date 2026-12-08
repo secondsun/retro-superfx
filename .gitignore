@@ -36,4 +36,7 @@ wt-*
 # Render captures in root
 /*.png
 
+# Local OutRun arcade ROMs & upstream CannonBall reference checkout
+outrun/*
+ref/
 
