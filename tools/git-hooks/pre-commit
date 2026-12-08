@@ -123,6 +123,20 @@ if stale:
           exit 1
         }
       fi
+      if echo "$staged_files" | grep -qE '^(libSFX/libSFX\.make|X-GSU/(common|cannonball-sfx)/)'; then
+        if [ -f "$root/X-GSU/cannonball-sfx/tools/check_invariants.py" ]; then
+          echo "[pre-commit] checking X-GSU/cannonball-sfx invariants"
+          python3 "$root/X-GSU/cannonball-sfx/tools/check_invariants.py" --staged || {
+            echo "[pre-commit] cannonball-sfx invariant check failed." >&2
+            exit 1
+          }
+        fi
+        echo "[pre-commit] building X-GSU/cannonball-sfx (FALLBACK_SYNTHETIC=1 --Werror)"
+        make -s -C "$root/X-GSU/cannonball-sfx" FALLBACK_SYNTHETIC=1 SFX_OPT_FLAGS="--Werror" || {
+          echo "[pre-commit] cannonball-sfx --Werror build failed." >&2
+          exit 1
+        }
+      fi
     fi
   fi
 fi

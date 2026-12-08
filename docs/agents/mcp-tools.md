@@ -76,6 +76,8 @@ Result conventions for `retro-superfx_lsp`: `location.path` / `references[].path
 
 ## 2. Workspace Helper Scripts (`tools/`)
 
+- `./tools/mcp-cli.py <lsp|mesen|studio> <tool> '<json_args>'` — Sanctioned stdio JSON-RPC CLI bridge for all 3 MCP servers (`--list`, `--list-tools`, `--args-file`). Use whenever native `call_mcp_tool` is absent (e.g., inside `/swarm` workers) instead of grepping `.s`/`.i`/`.cpu.sym` or hand-rolling Mesen CLI wrappers.
+- `./tools/cb-worktree.sh <worker> | --sync-tools [worker] | --remove <worker> | --list` — Manage isolated `snes-sfx-demo` git worktrees (`wt-<worker>`) with symlinked `libSFX/tools` binaries.
 - `./tools/status.sh` — Branch and dirty-tree status across all repos.
 - `./tools/install-local.sh` — Compile and install `java-language-server`, `retro-common`, and `sfx-optimizer` into `~/.m2`.
 - `./tools/build-all.sh [--install] [--roms] [--install-vscode]` — Topological build & test across the stack.
