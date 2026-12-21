@@ -4,16 +4,12 @@ Disclosed reference for [AGENTS.md](../../AGENTS.md). Load when you need copy-pa
 
 ## 1. Ready-to-Copy `call_mcp_tool` Payloads
 
-### `retro-superfx_mesen` (Headless Emulation, Profiling & Address Resolution)
+### `retro-superfx_mesen` (Headless Emulation, Profiling, Probes & Address Resolution)
 
 Run one test, a batch (`test_names`), or `"all"`:
 ```json
 { "ServerName": "retro-superfx_mesen", "ToolName": "run_sfx_test",
-  "Arguments": { "test_name": "all", "timeout_seconds": 15 } }
-```
-```json
-{ "ServerName": "retro-superfx_mesen", "ToolName": "run_sfx_test",
-  "Arguments": { "test_names": ["test_spill_alloc", "sprite_mask"], "timeout_seconds": 15 } }
+  "Arguments": { "test_names": ["cb_road_proj", "cb_sprite_blit", "cb_sprite_ot", "cb_obj_proj", "cb_obj_mode"], "timeout_seconds": 15 } }
 ```
 
 Capture framebuffer PNG (inspect result directly via `read_file`):
@@ -28,6 +24,20 @@ Profile GSU execution cycles & cache residency:
   "Arguments": { "target_name": "IsoEngine", "warmup_runs": 1, "sample_runs": 2, "timeout_seconds": 15 } }
 ```
 
+Run a custom full-ROM Lua probe (auto-injects `SYM` 16-bit & `SYM24` 24-bit tables, enforces `--timeout=<N>`, optional `capture_frames`):
+```json
+{ "ServerName": "retro-superfx_mesen", "ToolName": "run_lua_probe",
+  "Arguments": {
+    "project": "snes-sfx-demo/X-GSU/cannonball-sfx",
+    "symbols": ["cb_road_render_frame", "Main"],
+    "lua_script": "print(string.format('Main=%04X', SYM.Main)); emu.stop(0)",
+    "capture_frames": [60],
+    "timeout_seconds": 20
+  }
+}
+```
+Pass `rom_path` instead of `project` to probe a standalone `.sfc`, `lua_script_path` instead of `lua_script` to run an existing `.lua`, or `"symbols": "all"` to inject all symbols.
+
 Resolve single symbol, cache span, batch symbols, or `.dbg` file summary:
 ```json
 { "ServerName": "retro-superfx_mesen", "ToolName": "sfx_resolve_address",
@@ -41,10 +51,12 @@ Resolve single symbol, cache span, batch symbols, or `.dbg` file summary:
 
 ### `retro-superfx_lsp` (Static Analysis, Symbol Lookup, Outline & References)
 
-Lookup a symbol definition + doc comment, or outline all definitions in a large `.i` file:
+Lookup a single symbol, batch multiple symbols (with surrounding `contextLines`, default `5`), or outline a large `.i`/`.s` file:
 ```json
 { "ServerName": "retro-superfx_lsp", "ToolName": "sfx_lookup_symbol",
-  "Arguments": { "symbol": "map_compile_quad_face", "path": "snes-sfx-demo/X-GSU/IsoEngine/" } }
+  "Arguments": { "symbols": ["cb_road_render_frame", "cb_sprite_blit_cmd"],
+                 "path": "snes-sfx-demo/X-GSU/cannonball-sfx/",
+                 "contextLines": 5 } }
 ```
 ```json
 { "ServerName": "retro-superfx_lsp", "ToolName": "sfx_lookup_symbol",
@@ -57,7 +69,7 @@ Find symbol usages across the workspace:
   "Arguments": { "symbol": "iso_camera_set_yaw", "path": "snes-sfx-demo/X-GSU/" } }
 ```
 
-Run static diagnostics (syntax, FX3 invariants, stack balance):
+Run static diagnostics (syntax, FX3 invariants, `BRANCH_RANGE_RISK`, stack balance):
 ```json
 { "ServerName": "retro-superfx_lsp", "ToolName": "sfx_audit_diagnostics",
   "Arguments": { "path": "snes-sfx-demo/X-GSU/IsoEngine/map_grid.i" } }

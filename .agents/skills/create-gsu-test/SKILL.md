@@ -92,7 +92,7 @@ Before building, validate that `Test.sgs` satisfies syntax constraints, block ba
   "ServerName": "retro-superfx_lsp",
   "ToolName": "sfx_audit_diagnostics",
   "Arguments": {
-    "uri": "file:///path/to/tests/<test_name>/Test.sgs"
+    "path": "snes-sfx-demo/X-GSU/tests/<test_name>/Test.sgs"
   }
 }
 ```
@@ -134,7 +134,7 @@ Or synchronize symbol addresses into `test.lua` using [extract_syms.py](./script
 python3 .agents/skills/create-gsu-test/scripts/extract_syms.py tests/<test_name>/Test.cpu.sym --update-lua tests/<test_name>/test.lua
 ```
 
-Verify that all data buffers (`INPUT`, `OUTPUT`, `TEST_CASE_IDX`, `TEST_RESULT`) are reported as **word-aligned** (even 16-bit offset). Note that `retro-superfx_mesen:run_sfx_test` syncs an *ephemeral* copy of `test.lua` at runtime and does **not** rewrite the file on disk; always run `extract_syms.py --update-lua` or `.agents/skills/run-gsu-test/scripts/sync_test_labels.py` before committing so the pre-commit symbol check passes.
+Verify that all data buffers (`INPUT`, `OUTPUT`, `TEST_CASE_IDX`, `TEST_RESULT`) are reported as **word-aligned** (even 16-bit offset). Note that `retro-superfx_mesen:run_sfx_test` syncs an *ephemeral* copy of `test.lua` at runtime and does **not** rewrite the file on disk; always run `extract_syms.py --update-lua` or `.agents/skills/sfx-test-runner/scripts/sync_test_labels.py` before committing so the pre-commit symbol check passes.
 
 ---
 
