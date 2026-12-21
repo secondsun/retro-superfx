@@ -35,6 +35,7 @@ def find_mesen(
         Path.home() / "Programs" / "Mesen",
         Path.home() / ".local" / "bin" / "Mesen",
         Path.home() / "bin" / "Mesen",
+        Path.home() / "Projects" / "Mesen2" / "bin" / "osx-arm64" / "Release" / "Mesen",
         Path(__file__).resolve().parents[3] / ".." / "Mesen2" / "bin" / "osx-arm64" / "Release" / "osx-arm64" / "publish" / "Mesen",
         Path.home() / "Downloads" / "Mesen" / "Contents" / "MacOS" / "Mesen",
     ]

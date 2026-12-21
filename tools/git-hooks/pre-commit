@@ -100,7 +100,7 @@ with open(lua_file, "r", encoding="utf-8", errors="replace") as f:
 if stale:
     for var, act, exp in stale:
         print(f"[pre-commit] Error: Symbol \x27{var}\x27 in X-GSU/tests/{test_name}/test.lua ({act}) is out of sync with Test.cpu.sym ({exp})!", file=sys.stderr)
-    print(f"[pre-commit] Run: python3 ../.agents/skills/run-gsu-test/scripts/sync_test_labels.py X-GSU/tests/{test_name}/Test.cpu.sym X-GSU/tests/{test_name}/test.lua", file=sys.stderr)
+    print(f"[pre-commit] Run: python3 ../.agents/skills/sfx-test-runner/scripts/sync_test_labels.py X-GSU/tests/{test_name}/Test.cpu.sym X-GSU/tests/{test_name}/test.lua", file=sys.stderr)
     sys.exit(1)
 ' "$sym_file" "$lua_file" "$test_name" || exit 1
         fi
@@ -116,7 +116,7 @@ if stale:
           exit 1
         }
       fi
-      if echo "$staged_files" | grep -qE '^(libSFX/libSFX\.make|X-GSU/(gsu_mesh|IsoRPGDemo)/)'; then
+      if echo "$staged_files" | grep -qE '^(libSFX/libSFX\.make|X-GSU/(gsu_mesh|scpu_assets|IsoRPGDemo)/)'; then
         echo "[pre-commit] building X-GSU/IsoRPGDemo (--Werror)"
         make -s -C "$root/X-GSU/IsoRPGDemo" SFX_OPT_FLAGS="--Werror" || {
           echo "[pre-commit] IsoRPGDemo --Werror build failed." >&2
@@ -136,6 +136,32 @@ if stale:
           echo "[pre-commit] cannonball-sfx --Werror build failed." >&2
           exit 1
         }
+      fi
+    fi
+
+    if echo "$staged_files" | grep -qE '^X-GSU/cannonball-sfx/(src/gsu/|include/cb_abi\.i)'; then
+      echo "[pre-commit] running cannonball-sfx cb_* GSU unit tests"
+      if [ -x "$root/../tools/mcp-cli.py" ]; then
+        cb_out="$("$root/../tools/mcp-cli.py" mesen run_sfx_test '{"test_names":["cb_road_proj","cb_sprite_blit","cb_sprite_ot","cb_obj_proj","cb_obj_mode"],"timeout_seconds":20}')" || {
+          echo "$cb_out" >&2
+          echo "[pre-commit] cannonball-sfx cb_* unit tests failed." >&2
+          exit 1
+        }
+        printf '%s\n' "$cb_out"
+        printf '%s' "$cb_out" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("status")=="PASS" else 1)' || {
+          echo "[pre-commit] cannonball-sfx cb_* unit tests failed." >&2
+          exit 1
+        }
+      elif [ -x "$root/../tools/run-sfx-test.sh" ]; then
+        for cb_test in cb_road_proj cb_sprite_blit cb_sprite_ot cb_obj_proj cb_obj_mode; do
+          "$root/../tools/run-sfx-test.sh" "$cb_test" 20 || {
+            echo "[pre-commit] cannonball-sfx unit test $cb_test failed." >&2
+            exit 1
+          }
+        done
+      else
+        echo "[pre-commit] Error: neither ../tools/mcp-cli.py nor ../tools/run-sfx-test.sh is available to run cb_* unit tests." >&2
+        exit 1
       fi
     fi
   fi

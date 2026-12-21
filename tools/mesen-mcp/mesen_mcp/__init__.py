@@ -2,6 +2,7 @@
 
 from mesen_mcp.address_resolver import resolve_address
 from mesen_mcp.artifacts import BuildArtifactIndex, GsuTarget, ResolvedSymbol
+from mesen_mcp.lua_probe import run_lua_probe
 from mesen_mcp.math_verifier import assert_sfx_math
 from mesen_mcp.profiler import profile_sfx_execution
 from mesen_mcp.render_capture import capture_sfx_render
@@ -33,5 +34,6 @@ __all__ = [
     "capture_sfx_render",
     "profile_sfx_execution",
     "resolve_address",
+    "run_lua_probe",
     "run_sfx_test",
 ]

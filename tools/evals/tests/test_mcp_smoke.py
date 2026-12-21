@@ -234,6 +234,23 @@ def test_detects_missing_mesen_tool() -> None:
     assert "MISSING_MESEN_TOOL" in codes
 
 
+def test_detects_missing_run_lua_probe_tool() -> None:
+    assert "run_lua_probe" in EXPECTED_MESEN_TOOLS
+    missing_probe = [t for t in EXPECTED_MESEN_TOOLS if t != "run_lua_probe"]
+    verifier = McpSmokeVerifier(
+        workspace_root=WORKSPACE_ROOT,
+        lsp_client=FakeLspClient(),
+        mesen_server=FakeMesenServer(tools=missing_probe),
+        studio_client=FakeStudioClient(),
+    )
+    report = verifier.verify()
+    assert report.passed is False
+    assert any(
+        issue["code"] == "MISSING_MESEN_TOOL" and "run_lua_probe" in issue["message"]
+        for issue in report.issues
+    )
+
+
 def test_detects_missing_lsp_tool() -> None:
     missing_one = [t for t in EXPECTED_LSP_TOOLS if t != "sfx_find_references"]
     verifier = McpSmokeVerifier(

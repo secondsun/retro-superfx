@@ -16,7 +16,7 @@ def create_server(runner: Optional[MesenRunner] = None) -> FastMCP:
         instructions=(
             "MCP Server for SuperFX testing, symbol/address resolution, and headless Mesen emulation. "
             'Invoke these tools via the `call_mcp_tool` tool with `ServerName: "retro-superfx_mesen"` '
-            "and `ToolName` set to `run_sfx_test`, `capture_sfx_render`, `sfx_resolve_address`, "
+            "and `ToolName` set to `run_sfx_test`, `run_lua_probe`, `capture_sfx_render`, `sfx_resolve_address`, "
             "`assert_sfx_math`, or `profile_sfx_execution` instead of using CLI scripts or grep."
         ),
     )
@@ -225,6 +225,45 @@ def create_server(runner: Optional[MesenRunner] = None) -> FastMCP:
             range=range,
             summary=summary,
             max_results=max_results,
+        )
+
+    @app.tool()
+    def run_lua_probe(
+        project: Optional[str] = None,
+        rom_path: Optional[str] = None,
+        lua_script: Optional[str] = None,
+        lua_script_path: Optional[str] = None,
+        symbols: Optional[Union[str, List[str]]] = None,
+        capture_frames: Optional[List[int]] = None,
+        timeout_seconds: int = 20,
+    ) -> Dict[str, Any]:
+        """Run an ad-hoc Lua probe script headlessly in Mesen with optional symbol injection and frame capture.
+
+        Args:
+            project: Project directory or demo name (e.g. 'snes-sfx-demo/X-GSU/cannonball-sfx', 'IsoEngine').
+            rom_path: Direct path to a compiled .sfc ROM (provide either 'project' or 'rom_path').
+            lua_script: Inline Lua code to execute in Mesen.
+            lua_script_path: Path to an existing .lua script file (provide either 'lua_script' or 'lua_script_path').
+            symbols: Optional 'all' or list of symbol names resolved from <project>/*.cpu.sym/*.dbg and prepended as
+                Lua tables SYM (16-bit masked addresses) and SYM24 (full 24-bit addresses).
+            capture_frames: Optional list of frame numbers to auto-save PNG screenshots via emu.takeScreenshot().
+            timeout_seconds: Maximum execution time in seconds, enforced via --timeout=<N> and subprocess timeout (default: 20).
+
+        Returns:
+            Structured results: {"status": "PASS" | "FAIL" | "TIMEOUT", "exit_code": int, "stdout": str,
+            "stderr": str, "rom_path": str, "injected_symbols": int, "captured_pngs": [...]}.
+        """
+        from mesen_mcp.lua_probe import run_lua_probe as execute_run_lua_probe
+
+        return execute_run_lua_probe(
+            project=project,
+            rom_path=rom_path,
+            lua_script=lua_script,
+            lua_script_path=lua_script_path,
+            symbols=symbols,
+            capture_frames=capture_frames,
+            timeout_seconds=timeout_seconds,
+            runner=runner,
         )
 
     return app

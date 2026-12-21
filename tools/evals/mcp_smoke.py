@@ -12,6 +12,7 @@ DEFAULT_WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 EXPECTED_MESEN_TOOLS: tuple[str, ...] = (
     "run_sfx_test",
+    "run_lua_probe",
     "assert_sfx_math",
     "capture_sfx_render",
     "profile_sfx_execution",

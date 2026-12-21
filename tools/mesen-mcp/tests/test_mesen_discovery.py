@@ -38,3 +38,17 @@ def test_find_mesen_not_found(monkeypatch):
     
     with pytest.raises(FileNotFoundError, match="Mesen emulator executable not found"):
         find_mesen(search_default_locations=False)
+
+
+def test_find_mesen_checks_projects_mesen2_release(tmp_path, monkeypatch):
+    monkeypatch.delenv("MESEN_PATH", raising=False)
+    monkeypatch.setenv("PATH", "")
+    fake_home = tmp_path / "home"
+    candidate = fake_home / "Projects" / "Mesen2" / "bin" / "osx-arm64" / "Release" / "Mesen"
+    candidate.parent.mkdir(parents=True)
+    candidate.write_text("#!/bin/sh\nexit 0\n")
+    candidate.chmod(0o755)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
+
+    resolved = find_mesen()
+    assert resolved == candidate.resolve()

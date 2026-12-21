@@ -41,6 +41,7 @@ async def test_server_list_tools_and_schemas():
     by_name = {t.name: t for t in tools}
     expected = {
         "run_sfx_test",
+        "run_lua_probe",
         "assert_sfx_math",
         "capture_sfx_render",
         "profile_sfx_execution",
@@ -180,3 +181,21 @@ async def test_server_all_five_tools_via_fake_runner(tmp_path):
     assert payload_batch_run["total"] == 2
     assert payload_batch_run["passed"] == 2
     assert payload_batch_run["failed"] == 0
+
+    # 6. run_lua_probe
+    srv_probe = create_server(runner=FakeMesenRunner(stdout="PROBE OK\n"))
+    res_probe = await srv_probe.call_tool(
+        "run_lua_probe",
+        {
+            "project": str(proj),
+            "lua_script": 'print(SYM["INPUT"])\nemu.stop(0)\n',
+            "symbols": ["INPUT", "test_setup"],
+            "timeout_seconds": 10,
+        },
+    )
+    payload_probe = json.loads(res_probe.content[0].text)
+    assert payload_probe["status"] == "PASS"
+    assert payload_probe["exit_code"] == 0
+    assert payload_probe["stdout"] == "PROBE OK\n"
+    assert payload_probe["injected_symbols"] == 2
+    assert payload_probe["captured_pngs"] == []

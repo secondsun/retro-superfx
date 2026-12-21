@@ -192,7 +192,7 @@ if [ -z "${LUA_SCRIPT}" ] || [ ! -f "${LUA_SCRIPT}" ]; then
     exit 1
 fi
 
-SYNC_SCRIPT="${ROOT_DIR}/.agents/skills/run-gsu-test/scripts/sync_test_labels.py"
+SYNC_SCRIPT="${ROOT_DIR}/.agents/skills/sfx-test-runner/scripts/sync_test_labels.py"
 
 if [ -n "${SYM_FILE}" ] && [ -f "${SYM_FILE}" ] && [ "$(basename "${LUA_SCRIPT}")" = "test.lua" ] && [ -f "${SYNC_SCRIPT}" ]; then
     echo ">>> [2/3] Synchronizing symbol addresses in $(basename "${LUA_SCRIPT}")..."
